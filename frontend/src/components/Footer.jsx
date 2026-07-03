@@ -7,14 +7,6 @@ function CodeIcon({ className }) {
   );
 }
 
-function HeartIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 21s-6.7-4.35-9.33-8.07C.9 10.36 1.5 7.1 4.07 5.9c1.9-.9 4.06-.2 5.18 1.32L12 9.5l2.75-2.28c1.12-1.52 3.28-2.22 5.18-1.32 2.57 1.2 3.17 4.46 1.4 7.03C18.7 16.65 12 21 12 21z" />
-    </svg>
-  );
-}
-
 export default function Footer() {
   const year = new Date().getFullYear();
 
@@ -40,25 +32,11 @@ export default function Footer() {
 
           {/* Credits */}
           <div className="text-center sm:text-right">
-            <p className="flex items-center justify-center gap-1.5 text-sm text-slate-200 sm:justify-end">
-              <span className="inline-flex items-center gap-1 text-slate-400">
-                Crafted with
-                <HeartIcon className="h-3.5 w-3.5 text-rose-500" />
-                by
-              </span>
-            </p>
-            <p className="mt-0.5 text-sm font-semibold">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Created by</p>
+            <p className="mt-0.5 text-sm font-bold">
               <span className="bg-gradient-to-r from-brand-400 to-amber-300 bg-clip-text text-transparent">
-                Amit Vaghamshi
+                Team Skilltrixa
               </span>
-              <span className="mx-1.5 text-slate-500">&amp;</span>
-              <span className="bg-gradient-to-r from-brand-400 to-amber-300 bg-clip-text text-transparent">
-                Pravin Nikam
-              </span>
-            </p>
-            <p className="mt-1.5 text-xs text-slate-400">
-              Under the guidance of{' '}
-              <span className="font-semibold text-slate-100">Dr. Pooja Sapra</span>
             </p>
           </div>
         </div>
