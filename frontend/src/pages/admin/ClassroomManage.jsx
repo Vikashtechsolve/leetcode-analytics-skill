@@ -27,6 +27,8 @@ export default function ClassroomManage() {
   const [syncProgress, setSyncProgress] = useState(null);
   const [studentForm, setStudentForm] = useState({
     displayName: '',
+    email: '',
+    enrollmentNumber: '',
     leetcodeUsername: '',
     divisionId: '',
   });
@@ -98,7 +100,13 @@ export default function ClassroomManage() {
     setMessage('');
     try {
       await studentApi.create(id, studentForm);
-      setStudentForm({ displayName: '', leetcodeUsername: '', divisionId: studentForm.divisionId });
+      setStudentForm({
+        displayName: '',
+        email: '',
+        enrollmentNumber: '',
+        leetcodeUsername: '',
+        divisionId: studentForm.divisionId,
+      });
       setShowAddStudent(false);
       setMessage('Student added');
       load();
@@ -296,35 +304,68 @@ export default function ClassroomManage() {
 
           {showAddStudent && (
             <AdminSection eyebrow="Enroll" title="Add one student" accent="brand">
-              <form onSubmit={handleAddStudent} className="grid sm:grid-cols-4 gap-2 items-end">
-                <input
-                  className="input text-sm"
-                  placeholder="Display name"
-                  value={studentForm.displayName}
-                  onChange={(e) => setStudentForm({ ...studentForm, displayName: e.target.value })}
-                  required
-                />
-                <input
-                  className="input text-sm"
-                  placeholder="LeetCode username"
-                  value={studentForm.leetcodeUsername}
-                  onChange={(e) => setStudentForm({ ...studentForm, leetcodeUsername: e.target.value })}
-                  required
-                />
-                <select
-                  className="input text-sm"
-                  value={studentForm.divisionId}
-                  onChange={(e) => setStudentForm({ ...studentForm, divisionId: e.target.value })}
-                >
-                  {divisions.map((d) => (
-                    <option key={d._id} value={d._id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="btn-primary text-sm py-2">
-                  Add
-                </button>
+              <form onSubmit={handleAddStudent} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-600 mb-1 block">Name</span>
+                  <input
+                    className="input text-sm"
+                    placeholder="Student name"
+                    value={studentForm.displayName}
+                    onChange={(e) => setStudentForm({ ...studentForm, displayName: e.target.value })}
+                    required
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-600 mb-1 block">University email</span>
+                  <input
+                    className="input text-sm"
+                    type="email"
+                    placeholder="student@paruluniversity.ac.in"
+                    value={studentForm.email}
+                    onChange={(e) => setStudentForm({ ...studentForm, email: e.target.value })}
+                    required
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-600 mb-1 block">Enrollment number</span>
+                  <input
+                    className="input text-sm font-mono"
+                    placeholder="2403031080098"
+                    value={studentForm.enrollmentNumber}
+                    onChange={(e) => setStudentForm({ ...studentForm, enrollmentNumber: e.target.value })}
+                    required
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-600 mb-1 block">Division</span>
+                  <select
+                    className="input text-sm"
+                    value={studentForm.divisionId}
+                    onChange={(e) => setStudentForm({ ...studentForm, divisionId: e.target.value })}
+                    required
+                  >
+                    {divisions.map((d) => (
+                      <option key={d._id} value={d._id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block sm:col-span-2 lg:col-span-1">
+                  <span className="text-xs font-semibold text-slate-600 mb-1 block">LeetCode username or URL</span>
+                  <input
+                    className="input text-sm"
+                    placeholder="username or profile URL"
+                    value={studentForm.leetcodeUsername}
+                    onChange={(e) => setStudentForm({ ...studentForm, leetcodeUsername: e.target.value })}
+                    required
+                  />
+                </label>
+                <div className="flex items-end sm:col-span-2 lg:col-span-3">
+                  <button type="submit" className="btn-primary text-sm py-2 px-6">
+                    Add student
+                  </button>
+                </div>
               </form>
             </AdminSection>
           )}

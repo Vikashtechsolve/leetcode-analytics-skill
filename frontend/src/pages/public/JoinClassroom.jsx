@@ -8,6 +8,8 @@ export default function JoinClassroom() {
   const [divisions, setDivisions] = useState([]);
   const [form, setForm] = useState({
     displayName: '',
+    email: '',
+    enrollmentNumber: '',
     leetcodeUsername: '',
     divisionId: '',
     joinCode: '',
@@ -58,7 +60,7 @@ export default function JoinClassroom() {
         </Link>
         <h1 className="text-xl font-bold mt-3">Join {classroom.name}</h1>
         <p className="text-slate-400 text-sm mb-6">
-          Submit your LeetCode profile. An instructor will approve your request.
+          Fill in your details below. An instructor will approve your request.
         </p>
 
         {status.message && (
@@ -75,21 +77,33 @@ export default function JoinClassroom() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-sm text-slate-400 block mb-1">Your Name</label>
+            <label className="text-sm text-slate-400 block mb-1">Name</label>
             <input
               className="input"
+              placeholder="Your full name"
               value={form.displayName}
               onChange={(e) => setForm({ ...form, displayName: e.target.value })}
               required
             />
           </div>
           <div>
-            <label className="text-sm text-slate-400 block mb-1">LeetCode Username or URL</label>
+            <label className="text-sm text-slate-400 block mb-1">University email</label>
             <input
               className="input"
-              placeholder="username or https://leetcode.com/u/username/"
-              value={form.leetcodeUsername}
-              onChange={(e) => setForm({ ...form, leetcodeUsername: e.target.value })}
+              type="email"
+              placeholder="student@paruluniversity.ac.in"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              required
+            />
+          </div>
+          <div>
+            <label className="text-sm text-slate-400 block mb-1">Enrollment number</label>
+            <input
+              className="input font-mono"
+              placeholder="2403031080098"
+              value={form.enrollmentNumber}
+              onChange={(e) => setForm({ ...form, enrollmentNumber: e.target.value })}
               required
             />
           </div>
@@ -107,6 +121,16 @@ export default function JoinClassroom() {
                 </option>
               ))}
             </select>
+          </div>
+          <div>
+            <label className="text-sm text-slate-400 block mb-1">LeetCode username or URL</label>
+            <input
+              className="input"
+              placeholder="username or https://leetcode.com/u/username/"
+              value={form.leetcodeUsername}
+              onChange={(e) => setForm({ ...form, leetcodeUsername: e.target.value })}
+              required
+            />
           </div>
           <div>
             <label className="text-sm text-slate-400 block mb-1">Join Code (if required)</label>

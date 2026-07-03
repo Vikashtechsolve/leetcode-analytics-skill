@@ -52,7 +52,7 @@ export default function BulkEnrollment({ divisions, defaultDivisionId, onEnroll,
       <AdminSection
         eyebrow="Import"
         title="Bulk enrollment"
-        subtitle="Upload a CSV or paste students — institute, department, batch year, and enrollment details"
+        subtitle="Upload a CSV or paste students — name, email, enrollment, division, and LeetCode profile"
         accent="brand"
         icon={
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -77,9 +77,8 @@ export default function BulkEnrollment({ divisions, defaultDivisionId, onEnroll,
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm space-y-3">
             <p className="font-semibold text-slate-800">CSV columns (in order)</p>
             <code className="block bg-white border border-slate-200 p-2 rounded-lg text-[11px] text-slate-700 leading-relaxed whitespace-pre-wrap">
-              {`Institute, Department, Graduation year,
-Division (optional), Enrollment number, Name,
-Parul mail ID, Mobile number (optional), Leetcode`}
+              {`Name, Email, Enrollment number,
+Division (optional), Leetcode`}
             </code>
             <div className="text-xs text-slate-600 space-y-2">
               <p>
@@ -87,17 +86,13 @@ Parul mail ID, Mobile number (optional), Leetcode`}
                 use the default section below. If you enter A, B, etc., students are grouped under that section and
                 appear when filtering by division.
               </p>
-              <p>
-                <span className="font-semibold text-slate-700">Mobile (optional):</span> leave empty if unknown —
-                keep the comma so the LeetCode column stays in the right place.
-              </p>
               <p className="text-slate-500">LeetCode profile URL or username both work.</p>
             </div>
           </div>
         </div>
 
         <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 mb-5 text-xs text-slate-700 space-y-2">
-          <p className="font-semibold text-slate-800">How optional fields look in the sample</p>
+          <p className="font-semibold text-slate-800">Sample rows</p>
           <pre className="font-mono text-[11px] bg-white border border-slate-200 rounded-lg p-3 overflow-x-auto whitespace-pre">
             {SAMPLE_CSV_NOTES}
           </pre>
@@ -138,23 +133,22 @@ Parul mail ID, Mobile number (optional), Leetcode`}
         {parsedRows.length > 0 && (
           <div className="mb-4 rounded-xl border border-slate-200 overflow-hidden">
             <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-              Preview — check institute, enrollment & division before enrolling
+              Preview — check name, email, enrollment & division before enrolling
             </div>
-            {parsedRows.some((r) => !r.institute && !r.enrollmentNumber && !r.email) && (
+            {parsedRows.some((r) => !r.displayName || !r.enrollmentNumber || !r.email) && (
               <div className="px-4 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-800">
-                Some rows are missing institute/enrollment/email. Paste the full 9-column row, or include the
-                header row from the template.
+                Some rows are missing name, email, or enrollment. Include the header row from the template, or paste
+                all five columns in order.
               </div>
             )}
             <div className="max-h-48 overflow-y-auto overflow-x-auto">
-              <table className="w-full text-xs min-w-[640px]">
+              <table className="w-full text-xs min-w-[560px]">
                 <thead className="bg-white sticky top-0">
                   <tr className="text-slate-500 uppercase tracking-wide">
                     <th className="text-left py-2 pl-4 pr-2">Name</th>
-                    <th className="text-left py-2 pr-2">Institute</th>
-                    <th className="text-left py-2 pr-2">Dept</th>
-                    <th className="text-left py-2 pr-2">Enrollment</th>
                     <th className="text-left py-2 pr-2">Email</th>
+                    <th className="text-left py-2 pr-2">Enrollment</th>
+                    <th className="text-left py-2 pr-2">LeetCode</th>
                     <th className="text-left py-2 pr-4">Division</th>
                   </tr>
                 </thead>
@@ -162,10 +156,9 @@ Parul mail ID, Mobile number (optional), Leetcode`}
                   {parsedRows.slice(0, 8).map((row, i) => (
                     <tr key={i} className="border-t border-slate-100">
                       <td className="py-2 pl-4 pr-2 font-medium text-slate-800">{row.displayName}</td>
-                      <td className="py-2 pr-2 text-slate-600">{row.institute || '—'}</td>
-                      <td className="py-2 pr-2 text-slate-600">{row.academicDepartment || '—'}</td>
+                      <td className="py-2 pr-2 text-slate-600 truncate max-w-[160px]">{row.email || '—'}</td>
                       <td className="py-2 pr-2 font-mono text-slate-600">{row.enrollmentNumber || '—'}</td>
-                      <td className="py-2 pr-2 text-slate-600 truncate max-w-[140px]">{row.email || '—'}</td>
+                      <td className="py-2 pr-2 text-slate-600 truncate max-w-[120px]">{row.leetcodeUsername || '—'}</td>
                       <td className="py-2 pr-4">
                         {row.division ? (
                           <span className="font-semibold text-brand-700">{row.division}</span>
@@ -227,6 +220,7 @@ Parul mail ID, Mobile number (optional), Leetcode`}
               <thead className="sticky top-0 bg-slate-50">
                 <tr className="text-slate-600 text-xs uppercase tracking-wider font-semibold border-b border-slate-200">
                   <th className="text-left py-2.5 pl-4 pr-2">Name</th>
+                  <th className="text-left py-2.5 pr-2 hidden md:table-cell">Email</th>
                   <th className="text-left py-2.5 pr-2 hidden md:table-cell">Enrollment</th>
                   <th className="text-left py-2.5 pr-2">Username</th>
                   <th className="text-left py-2.5 pr-2 hidden sm:table-cell">Division</th>
@@ -237,6 +231,9 @@ Parul mail ID, Mobile number (optional), Leetcode`}
                 {results.results?.map((r, i) => (
                   <tr key={i} className="border-b border-slate-100">
                     <td className="py-2.5 pl-4 pr-2 font-medium text-slate-900">{r.displayName}</td>
+                    <td className="py-2.5 pr-2 text-slate-600 hidden md:table-cell text-xs truncate max-w-[160px]">
+                      {r.email || '—'}
+                    </td>
                     <td className="py-2.5 pr-2 text-slate-600 hidden md:table-cell font-mono text-xs">
                       {r.enrollmentNumber || '—'}
                     </td>

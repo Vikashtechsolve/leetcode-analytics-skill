@@ -53,15 +53,16 @@ const headerMatches = (header, aliases) =>
   aliases.some((alias) => header === alias || header.startsWith(`${alias} `));
 
 const COLUMN_ALIASES = {
+  displayName: ['name', 'student name'],
+  email: ['email', 'parul mail id', 'mail id', 'university email'],
+  enrollmentNumber: ['enrollment number', 'enrollment no', 'enrollment', 'enrolment number'],
+  division: ['division', 'section', 'div'],
+  leetcodeUsername: ['leetcode', 'leetcode username', 'leetcode url', 'leetcode profile'],
+  // Legacy columns — still recognized when present in older CSV files
   institute: ['institute'],
   academicDepartment: ['department', 'dept'],
   graduationYear: ['graduation year', 'graduationyear', 'grad year', 'batch year', 'year'],
-  division: ['division', 'section'],
-  enrollmentNumber: ['enrollment number', 'enrollment no', 'enrollment', 'enrolment number'],
-  displayName: ['name', 'student name'],
-  email: ['parul mail id', 'email', 'mail id', 'university email'],
   mobile: ['mobile number', 'mobile', 'phone', 'phone number'],
-  leetcodeUsername: ['leetcode', 'leetcode username', 'leetcode url', 'leetcode profile'],
 };
 
 const mapHeaders = (headerCells) => {
@@ -120,14 +121,19 @@ const parseRow = (parts, indexByField) => {
   const row = {
     displayName: displayName || enrollmentNumber || leetcodeUsername,
     leetcodeUsername,
-    institute: cell(parts, indexByField.institute) || undefined,
-    academicDepartment: cell(parts, indexByField.academicDepartment) || undefined,
-    graduationYear: Number.isFinite(graduationYear) ? graduationYear : undefined,
-    division: divisionRaw || undefined,
     enrollmentNumber: enrollmentNumber || undefined,
     email: email || undefined,
-    mobile: cell(parts, indexByField.mobile) || undefined,
+    division: divisionRaw || undefined,
   };
+
+  // Pass through legacy fields when present in older CSV formats
+  const institute = cell(parts, indexByField.institute);
+  const department = cell(parts, indexByField.academicDepartment);
+  const mobile = cell(parts, indexByField.mobile);
+  if (institute) row.institute = institute;
+  if (department) row.academicDepartment = department;
+  if (mobile) row.mobile = mobile;
+  if (Number.isFinite(graduationYear)) row.graduationYear = graduationYear;
 
   return row;
 };
@@ -152,17 +158,27 @@ export const parseBulkCsv = (text) => {
     const parts = splitLine(lines[i], delimiter);
 
     if (!indexByField) {
-      const positional = {
-        displayName: 5,
-        leetcodeUsername: 8,
-        institute: 0,
-        academicDepartment: 1,
-        graduationYear: 2,
-        division: 3,
-        enrollmentNumber: 4,
-        email: 6,
-        mobile: 7,
-      };
+      const positional =
+        parts.length <= 5
+          ? {
+              displayName: 0,
+              email: 1,
+              enrollmentNumber: 2,
+              division: 3,
+              leetcodeUsername: 4,
+            }
+          : {
+              // Legacy 9-column layout
+              institute: 0,
+              academicDepartment: 1,
+              graduationYear: 2,
+              division: 3,
+              enrollmentNumber: 4,
+              displayName: 5,
+              email: 6,
+              mobile: 7,
+              leetcodeUsername: 8,
+            };
       const row = parseRow(parts, positional);
       if (row) rows.push(row);
       continue;
@@ -175,15 +191,14 @@ export const parseBulkCsv = (text) => {
   return rows;
 };
 
-export const SAMPLE_CSV = `Institute,Department,Graduation year,Division (optional),Enrollment number,Name,Parul mail ID,Mobile number (optional),Leetcode
-PIET,IT,2027,A,2403031080119,SHINDE VAIBHAV SANJAY,2403031080119@paruluniversity.ac.in,,https://leetcode.com/u/Vaibhavx_9/
-PIET,CSE,2027,,2403031080120,JANE DOE,jane@paruluniversity.ac.in,9876543210,janedoe
-PIET,IT,2028,B,2403031080121,JOHN SMITH,john@paruluniversity.ac.in,,john_lc`;
+export const SAMPLE_CSV = `Name,Email,Enrollment number,Division (optional),Leetcode
+SHINDE VAIBHAV SANJAY,2403031080119@paruluniversity.ac.in,2403031080119,A,https://leetcode.com/u/Vaibhavx_9/
+JANE DOE,jane@paruluniversity.ac.in,2403031080120,,janedoe
+JOHN SMITH,john@paruluniversity.ac.in,2403031080121,B,john_lc`;
 
-export const SAMPLE_CSV_NOTES = `Optional columns:
-- Division: leave empty for default section (or pick default below). If filled (e.g. A, B), students appear under that section filter.
-- Mobile number: leave empty if unavailable — use consecutive commas with nothing between them.
+export const SAMPLE_CSV_NOTES = `Optional column:
+- Division: leave empty to use the default section below. If filled (e.g. A, B), students appear under that section filter.
 
-Example with both optional fields empty:
-PIET,IT,2027,,2403031080120,JANE DOE,jane@paruluniversity.ac.in,,janedoe
-                              ^^ division empty          ^^ mobile empty`;
+Example with division empty:
+JANE DOE,jane@paruluniversity.ac.in,2403031080120,,janedoe
+                                              ^^ division empty`;

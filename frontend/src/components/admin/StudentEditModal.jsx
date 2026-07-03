@@ -2,13 +2,9 @@ import { useEffect, useState } from 'react';
 
 const emptyForm = {
   displayName: '',
-  leetcodeUsername: '',
-  institute: '',
-  academicDepartment: '',
-  graduationYear: '',
-  enrollmentNumber: '',
   email: '',
-  mobile: '',
+  enrollmentNumber: '',
+  leetcodeUsername: '',
   divisionId: '',
 };
 
@@ -20,13 +16,9 @@ export default function StudentEditModal({ student, divisions, open, onClose, on
     if (!student || !open) return;
     setForm({
       displayName: student.displayName || '',
-      leetcodeUsername: student.leetcodeUsername || '',
-      institute: student.institute || '',
-      academicDepartment: student.academicDepartment || '',
-      graduationYear: student.graduationYear ? String(student.graduationYear) : '',
-      enrollmentNumber: student.enrollmentNumber || '',
       email: student.email || '',
-      mobile: student.mobile || '',
+      enrollmentNumber: student.enrollmentNumber || '',
+      leetcodeUsername: student.leetcodeUsername || '',
       divisionId: student.divisionId?._id || student.divisionId || '',
     });
     setError('');
@@ -40,13 +32,9 @@ export default function StudentEditModal({ student, divisions, open, onClose, on
     try {
       await onSave(student._id, {
         displayName: form.displayName.trim(),
-        leetcodeUsername: form.leetcodeUsername.trim(),
-        institute: form.institute.trim(),
-        academicDepartment: form.academicDepartment.trim(),
-        graduationYear: form.graduationYear.trim() || null,
-        enrollmentNumber: form.enrollmentNumber.trim(),
         email: form.email.trim(),
-        mobile: form.mobile.trim(),
+        enrollmentNumber: form.enrollmentNumber.trim(),
+        leetcodeUsername: form.leetcodeUsername.trim(),
         divisionId: form.divisionId,
       });
       onClose();
@@ -63,7 +51,7 @@ export default function StudentEditModal({ student, divisions, open, onClose, on
         onClick={onClose}
         aria-label="Close"
       />
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200">
         <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-brand-600">Edit student</p>
@@ -90,42 +78,24 @@ export default function StudentEditModal({ student, divisions, open, onClose, on
               />
             </label>
             <label className="block sm:col-span-2">
-              <span className="text-xs font-semibold text-slate-600 mb-1 block">LeetCode username or URL</span>
+              <span className="text-xs font-semibold text-slate-600 mb-1 block">University email</span>
               <input
                 className="input text-sm"
-                value={form.leetcodeUsername}
-                onChange={(e) => setForm({ ...form, leetcodeUsername: e.target.value })}
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="student@paruluniversity.ac.in"
                 required
               />
             </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-600 mb-1 block">Institute</span>
+            <label className="block sm:col-span-2">
+              <span className="text-xs font-semibold text-slate-600 mb-1 block">Enrollment number</span>
               <input
-                className="input text-sm"
-                value={form.institute}
-                onChange={(e) => setForm({ ...form, institute: e.target.value })}
-                placeholder="e.g. PIET"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-600 mb-1 block">Department</span>
-              <input
-                className="input text-sm"
-                value={form.academicDepartment}
-                onChange={(e) => setForm({ ...form, academicDepartment: e.target.value })}
-                placeholder="e.g. IT"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-600 mb-1 block">Graduation year</span>
-              <input
-                className="input text-sm"
-                type="number"
-                min="2000"
-                max="2100"
-                value={form.graduationYear}
-                onChange={(e) => setForm({ ...form, graduationYear: e.target.value })}
-                placeholder="2027"
+                className="input text-sm font-mono"
+                value={form.enrollmentNumber}
+                onChange={(e) => setForm({ ...form, enrollmentNumber: e.target.value })}
+                placeholder="2403031080098"
+                required
               />
             </label>
             <label className="block">
@@ -144,31 +114,12 @@ export default function StudentEditModal({ student, divisions, open, onClose, on
               </select>
             </label>
             <label className="block sm:col-span-2">
-              <span className="text-xs font-semibold text-slate-600 mb-1 block">Enrollment number</span>
-              <input
-                className="input text-sm font-mono"
-                value={form.enrollmentNumber}
-                onChange={(e) => setForm({ ...form, enrollmentNumber: e.target.value })}
-                placeholder="2403031080098"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-600 mb-1 block">University email</span>
+              <span className="text-xs font-semibold text-slate-600 mb-1 block">LeetCode username or URL</span>
               <input
                 className="input text-sm"
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="student@paruluniversity.ac.in"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-600 mb-1 block">Mobile (optional)</span>
-              <input
-                className="input text-sm"
-                value={form.mobile}
-                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-                placeholder="9876543210"
+                value={form.leetcodeUsername}
+                onChange={(e) => setForm({ ...form, leetcodeUsername: e.target.value })}
+                required
               />
             </label>
           </div>
